@@ -106,7 +106,6 @@ set(
   HashJoinTest.cpp
   SpillTest.cpp
   WindowTest.cpp
-  PrefixSortTest.cpp
   MergerTest.cpp
   LocalPartitionTest.cpp
   PrintPlanWithStatsTest.cpp
@@ -138,7 +137,6 @@ set(
   UnnestTest.cpp
   PlanNodeSerdeTest.cpp
   HashJoinBridgeTest.cpp
-  SortBufferTest.cpp
   VectorHasherTest.cpp
   # group7 (~449s): IndexLookupJoinTestExtra 188
   # + MergeJoin 111 + ScaleWriter 96 + Exchange 54
@@ -534,23 +532,9 @@ target_link_libraries(
   velox_exec_test_lib
   fmt::fmt
   Folly::folly
-  GTest::gtest
-  GTest::gtest_main
-)
-
-add_executable(velox_fixed_point_test FixedPointTest.cpp FixedPointVerdictsTest.cpp Main.cpp)
-add_test(
-  NAME velox_fixed_point_test
-  COMMAND velox_fixed_point_test
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-)
-target_link_libraries(
-  velox_fixed_point_test
-  velox_exec
-  velox_exec_test_lib
-  velox_core
   GTest::gmock
   GTest::gtest
+  GTest::gtest_main
 )
 
 velox_add_library(velox_aggregate_registry_util INTERFACE HEADERS AggregateRegistryTestUtil.h)

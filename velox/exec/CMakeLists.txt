@@ -37,6 +37,7 @@ velox_add_library(
   ExchangeTransportRegistry.cpp
   ExchangeWiring.cpp
   FileExchangeFormat.cpp
+  FileExchange.cpp
   FileExchangeSink.cpp
   FileExchangeSource.cpp
   MaterializedOutputBuffer.cpp
@@ -45,10 +46,12 @@ velox_add_library(
   SerializedPage.cpp
   Expand.cpp
   FilterProject.cpp
-  FixedPointLoop.cpp
-  FixedPointOperators.cpp
-  FixedPointSplit.cpp
-  FixedPointVerdicts.cpp
+  fixedpoint/FixedPointLoop.cpp
+  fixedpoint/FixedPointOptions.cpp
+  fixedpoint/FixedPointVerdicts.cpp
+  fixedpoint/PersistentState.cpp
+  fixedpoint/StateHashJoin.cpp
+  fixedpoint/StateSource.cpp
   GroupId.cpp
   GroupingSet.cpp
   HashAggregation.cpp
@@ -91,15 +94,12 @@ velox_add_library(
   ParallelProject.cpp
   PartitionFunction.cpp
   PartitionedOutput.cpp
-  PersistentState.cpp
   PlanNodeStats.cpp
-  PrefixSort.cpp
   ProbeOperatorState.cpp
   RowContainer.cpp
   RowNumber.cpp
   ScaleWriterLocalPartition.cpp
   ScaledScanController.cpp
-  SortBuffer.cpp
   SortedAggregations.cpp
   SpatialJoinBuild.cpp
   SpatialJoinProbe.cpp
@@ -157,15 +157,17 @@ velox_add_library(
   ExchangeWiring.h
   Expand.h
   FileExchangeFormat.h
+  FileExchange.h
   FileExchangeSink.h
   FileExchangeSource.h
   FilterProject.h
-  FixedPointLoop.h
-  FixedPointOperators.h
-  FixedPointSplit.h
-  FixedPointStatNames.h
-  FixedPointOptions.h
-  FixedPointVerdicts.h
+  fixedpoint/FixedPointLoop.h
+  fixedpoint/FixedPointOptions.h
+  fixedpoint/FixedPointStatNames.h
+  fixedpoint/FixedPointVerdicts.h
+  fixedpoint/PersistentState.h
+  fixedpoint/StateHashJoin.h
+  fixedpoint/StateSource.h
   GroupId.h
   GroupingSet.h
   HashAggregation.h
@@ -220,9 +222,7 @@ velox_add_library(
   PartitionFunction.h
   PartitionedOutput.h
   PartitionedOutputFactory.h
-  PersistentState.h
   PlanNodeStats.h
-  PrefixSort.h
   ProbeOperatorState.h
   PythonCall.h
   PythonCallStatNames.h
@@ -234,7 +234,6 @@ velox_add_library(
   SerializedPage.h
   SetAccumulator.h
   SimpleAggregateAdapter.h
-  SortBuffer.h
   SortedAggregations.h
   SpatialIndex.h
   SpatialJoinBuild.h
@@ -288,10 +287,12 @@ velox_link_libraries(
   velox_connector
   velox_connector_registry
   velox_custom_memory_resource_registry
+  velox_exec_sort
   velox_exec_spill_stats
   velox_exec_window
   velox_expression
   velox_file
+  velox_key_encoder
   velox_presto_serializer
   velox_trace
   velox_time
@@ -328,6 +329,7 @@ velox_add_library(velox_cursor Cursor.cpp HEADERS Cursor.h)
 velox_link_libraries(velox_cursor velox_core velox_exception velox_expression Folly::folly)
 
 if(${VELOX_BUILD_TESTING})
+  add_subdirectory(fixedpoint/tests)
   add_subdirectory(fuzzer)
   add_subdirectory(tests)
 elseif(${VELOX_BUILD_TEST_UTILS})
@@ -338,7 +340,7 @@ if(${VELOX_ENABLE_BENCHMARKS})
   add_subdirectory(benchmarks)
 endif()
 
-add_subdirectory(prefixsort)
+add_subdirectory(sort)
 if(VELOX_ENABLE_PYTHON_CALL)
   add_subdirectory(python)
 endif()

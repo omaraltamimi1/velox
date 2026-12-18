@@ -263,6 +263,26 @@ TEST_F(DateTimeFunctionsTest, atTimezoneResultTypes) {
   }
 }
 
+TEST_F(DateTimeFunctionsTest, atTimezoneSignatures) {
+  const std::vector<std::pair<std::string, std::unordered_set<std::string>>>
+      expectedSignatures{
+          {"at_timezone",
+           {"(timestamp,varchar) -> timestamp with time zone",
+            "(timestamp with time zone,varchar) -> timestamp with time zone",
+            "(time with time zone,varchar) -> time with time zone"}},
+          {"session_at_timezone",
+           {"(timestamp,varchar) -> timestamp",
+            "(timestamp with time zone,varchar) -> timestamp",
+            "(time with time zone,varchar) -> time with time zone"}},
+      };
+  for (const auto& [name, expected] : expectedSignatures) {
+    SCOPED_TRACE(name);
+    const auto [signatures, complete] = getSpecialFormSignatureStrings(name);
+    EXPECT_EQ(signatures, expected);
+    EXPECT_TRUE(complete);
+  }
+}
+
 TEST_F(DateTimeFunctionsTest, atTimezoneResultTypeMismatch) {
   std::vector<exec::ExprPtr> inputs{
       std::make_shared<exec::ConstantExpr>(makeConstant(Timestamp(0, 0), 1)),
@@ -5279,10 +5299,12 @@ TEST_F(DateTimeFunctionsTest, formatDateTime) {
           parseTimestamp("1970-01-01 00:00:00"), "YYYY-MM-dd HH:mm:ss"));
 
   // User format errors or unsupported errors.
-  EXPECT_THROW(
-      formatDatetime(parseTimestamp("1970-01-01"), "q"), VeloxUserError);
-  EXPECT_THROW(
-      formatDatetime(parseTimestamp("1970-01-01"), "'abcd"), VeloxUserError);
+  VELOX_ASSERT_THROW(
+      formatDatetime(parseTimestamp("1970-01-01"), "q"),
+      "Specifier q is not supported.");
+  VELOX_ASSERT_THROW(
+      formatDatetime(parseTimestamp("1970-01-01"), "'abcd"),
+      "No closing single quote for literal");
 
   // Time zone name patterns aren't supported when there isn't a time zone
   // available.
